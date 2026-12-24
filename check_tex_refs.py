@@ -223,14 +223,19 @@ def scan_source(source, float_environments):
                 environments.append(name)
             continue
 
-        if command in (r"\label", r"\ref"):
-            if command == r"\ref" and source[position : position + 1] == "*":
+        if command in (r"\label", r"\ref", r"\cref", r"\Cref"):
+            if command != r"\label" and source[position : position + 1] == "*":
                 position += 1
             identifier, position = read_group(source, position)
             if identifier is None or not (identifier := identifier.strip()):
                 continue
             if command == r"\ref":
                 references.add(identifier)
+                continue
+            if command in (r"\cref", r"\Cref"):
+                for item in identifier.split(","):
+                    if label := item.strip():
+                        references.add(label)
                 continue
             for name in reversed(environments):
                 if name in float_environments:
